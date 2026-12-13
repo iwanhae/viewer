@@ -7,7 +7,7 @@ import { MasonryWall } from '../components/MasonryWall'
 import { COLUMN_OPTIONS, pageForPhotoIndex } from '../utils/albumPaging'
 import { readNumberPreference, writeNumberPreference } from '../utils/storage'
 import { BottomIsland } from '../components/BottomIsland'
-import { BackToAlbumIcon, ColumnsIcon, NextIcon, PrevIcon } from '../components/IslandIcons'
+import { BackToAlbumIcon, ColumnsIcon, NextIcon, PrevIcon, SearchIcon } from '../components/IslandIcons'
 import { StateScreen } from '../components/StateScreen'
 
 const recommendationLimit = 48
@@ -21,6 +21,9 @@ export function PhotoPage() {
   }>()
   const navigate = useNavigate()
   const location = useLocation()
+  const rawFrom = (location.state as { from?: unknown } | null)?.from
+  const from = typeof rawFrom === 'string' && rawFrom.startsWith('/') ? rawFrom : null
+  const isFromSearch = from !== null && from.startsWith('/search')
 
   const photoIndex = useMemo(() => {
     if (!rawPhotoIndex) return null
@@ -142,7 +145,9 @@ export function PhotoPage() {
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'auto' })
     }
-    navigate(`/album/${album.albumId}/${nextIndex}`, { state: { album } })
+    navigate(`/album/${album.albumId}/${nextIndex}`, {
+      state: { album, ...(from ? { from } : {}) },
+    })
   }
 
   return (
@@ -300,8 +305,23 @@ export function PhotoPage() {
             ariaLabel: 'Back to album',
             tooltip: 'Album',
             testId: 'photo-back',
-            onClick: () => navigate(`/album/${album.albumId}?i=${photo.i}&p=${pageForPhotoIndex(photo.i)}`),
+            onClick: () =>
+              navigate(`/album/${album.albumId}?i=${photo.i}&p=${pageForPhotoIndex(photo.i)}`, {
+                state: from && !isFromSearch ? { from } : undefined,
+              }),
           },
+          ...(isFromSearch && from
+            ? [
+                {
+                  id: 'photo-back-search',
+                  icon: <SearchIcon className="bottom-island-icon" />,
+                  ariaLabel: 'Back to search results',
+                  tooltip: 'Search',
+                  testId: 'photo-back-search',
+                  onClick: () => navigate(from),
+                },
+              ]
+            : []),
           {
             id: 'photo-next',
             icon: <NextIcon />,

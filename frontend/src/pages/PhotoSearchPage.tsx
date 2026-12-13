@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { PageTopBar } from '../components/PageTopBar'
 import { MasonryWall } from '../components/MasonryWall'
 import { CrossIcon, ImageSearchIcon, SearchIcon } from '../components/IslandIcons'
@@ -70,14 +70,33 @@ function SkeletonGrid({ columnCount }: { columnCount: number }) {
 
 export function PhotoSearchPage() {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const columnCount = useSearchColumns()
-  const [query, setQuery] = useState('')
+  const query = searchParams.get('q') ?? ''
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [imageUrl, setImageUrl] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const imageUrlRef = useRef<string | null>(null)
   const imageActive = imageFile !== null
+
+  const setQuery = useCallback(
+    (nextQuery: string) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev)
+          if (nextQuery.length > 0) {
+            next.set('q', nextQuery)
+          } else {
+            next.delete('q')
+          }
+          return next
+        },
+        { replace: true },
+      )
+    },
+    [setSearchParams],
+  )
 
   // The two modes are exclusive: while an image search is active the text hook
   // is fed an empty query, so it neither fires debounced requests nor keeps
@@ -303,22 +322,26 @@ export function PhotoSearchPage() {
             items={active.items}
             columnCount={columnCount}
             getItemWeight={(item) => item.h / Math.max(item.w, 1)}
-            renderItem={(item) => (
-              <button
-                className="tile"
-                onClick={() => navigate(`/album/${item.albumId}/${item.i}`)}
-                aria-label={`Open photo ${item.i + 1}`}
-                data-testid="photo-search-tile"
-              >
-                <img
-                  src={imageByHashUrl(item.hash, THUMBNAIL_WIDTH)}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  style={{ aspectRatio: `${item.w} / ${item.h}` }}
-                />
-              </button>
-            )}
+            renderItem={(item) => {
+              const returnTo =
+                query.length > 0 ? `/search?${new URLSearchParams({ q: query }).toString()}` : '/search'
+              return (
+                <button
+                  className="tile"
+                  onClick={() => navigate(`/album/${item.albumId}/${item.i}`, { state: { from: returnTo } })}
+                  aria-label={`Open photo ${item.i + 1}`}
+                  data-testid="photo-search-tile"
+                >
+                  <img
+                    src={imageByHashUrl(item.hash, THUMBNAIL_WIDTH)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    style={{ aspectRatio: `${item.w} / ${item.h}` }}
+                  />
+                </button>
+              )
+            }}
             getItemKey={(item, index) => `${item.albumId}-${item.i}-${index}`}
             containerClassName=""
             columnClassName=""

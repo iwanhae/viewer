@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useCallback, useEffect, useRef } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { PageTopBar } from '../components/PageTopBar'
 import { CrossIcon, SearchIcon } from '../components/IslandIcons'
 import { THUMBNAIL_WIDTH, imageByHashUrl, type AlbumSearchItem } from '../api/client'
@@ -25,11 +25,16 @@ function formatCreatedAt(value: string): string {
   return dateFormatter.format(parsed)
 }
 
-function AlbumCard({ item }: { item: AlbumSearchItem }) {
+function AlbumCard({ item, returnTo }: { item: AlbumSearchItem; returnTo: string }) {
   const name = item.originalFilename || '(untitled album)'
   return (
     <li>
-      <Link className="album-card" to={`/album/${item.albumId}`} data-testid="album-search-item">
+      <Link
+        className="album-card"
+        to={`/album/${item.albumId}`}
+        state={{ from: returnTo }}
+        data-testid="album-search-item"
+      >
         <div className={`album-card-cover${item.cover ? '' : ' is-empty'}`}>
           {item.cover && (
             <img
@@ -68,9 +73,28 @@ function SkeletonGrid() {
 }
 
 export function AlbumSearchPage() {
-  const [query, setQuery] = useState('')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const query = searchParams.get('q') ?? ''
   const inputRef = useRef<HTMLInputElement | null>(null)
   const { items, status, error, refresh } = useAlbumSearch(query, SEARCH_LIMIT)
+
+  const setQuery = useCallback(
+    (nextQuery: string) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev)
+          if (nextQuery.length > 0) {
+            next.set('q', nextQuery)
+          } else {
+            next.delete('q')
+          }
+          return next
+        },
+        { replace: true },
+      )
+    },
+    [setSearchParams],
+  )
 
   // "/" focuses the search field from anywhere on the page, unless the
   // keystroke is already going into some text input.
@@ -101,6 +125,7 @@ export function AlbumSearchPage() {
   const isSearching = status === 'loading'
   const isTruncated = items.length >= SEARCH_LIMIT
   const sectionLabel = hasQuery ? 'Results' : 'Recent albums'
+  const returnTo = query.length > 0 ? `/albums/find?${new URLSearchParams({ q: query }).toString()}` : '/albums/find'
 
   return (
     <div className="page-shell" data-testid="album-search-page">
@@ -177,7 +202,7 @@ export function AlbumSearchPage() {
         {items.length > 0 && (
           <ul className="album-card-grid" data-testid="album-search-list">
             {items.map((item) => (
-              <AlbumCard key={item.albumId} item={item} />
+              <AlbumCard key={item.albumId} item={item} returnTo={returnTo} />
             ))}
           </ul>
         )}

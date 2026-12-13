@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { THUMBNAIL_WIDTH, imageByHashUrl } from '../api/client'
 import { useAlbum } from '../hooks/useAlbum'
 import {
@@ -33,6 +33,9 @@ function parseNonNegativeInt(value: string | null): number | null {
 export function ViewerPage() {
   const { albumId = '' } = useParams()
   const [params, setParams] = useSearchParams()
+  const location = useLocation()
+  const rawFrom = (location.state as { from?: unknown } | null)?.from
+  const from = typeof rawFrom === 'string' && rawFrom.startsWith('/') ? rawFrom : null
   const requestedPage = parsePositiveInt(params.get('p'), 1)
   const requestedIndex = parseNonNegativeInt(params.get('i'))
 
@@ -120,6 +123,10 @@ export function ViewerPage() {
   }, [album, pageStart])
 
   const onBackToWall = () => {
+    if (from) {
+      navigate(from)
+      return
+    }
     const focusIndex = anchorIndex
     const lastState = readLastWallState()
     const seed = readLastWallSeed()
@@ -193,7 +200,9 @@ export function ViewerPage() {
               if (typeof window !== 'undefined') {
                 window.scrollTo({ top: 0, behavior: 'auto' })
               }
-              navigate(`/album/${album.albumId}/${photo.i}`, { state: { album } })
+              navigate(`/album/${album.albumId}/${photo.i}`, {
+                state: { album, ...(from ? { from } : {}) },
+              })
             }}
             aria-label={`Open details for image ${photo.i + 1}`}
             aria-current={photo.i === anchorVisibleIndex ? 'true' : undefined}
@@ -264,7 +273,7 @@ export function ViewerPage() {
           {
             id: 'album-back',
             icon: <BackToAlbumIcon />,
-            ariaLabel: 'Back to wall',
+            ariaLabel: from ? 'Back to previous page' : 'Back to wall',
             tooltip: 'Back',
             testId: 'album-back',
             onClick: onBackToWall,
