@@ -35,6 +35,122 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Shared button primitives across management and viewer pages. */
+.btn {
+  border: 0;
+  border-radius: var(--radius-pill);
+  min-height: 36px;
+  padding: 0 14px;
+  text-decoration: none;
+  font-family: inherit;
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color var(--speed-fast) var(--ease),
+    opacity var(--speed-fast) var(--ease);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.btn-secondary {
+  background: var(--line);
+  color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:not(:disabled):hover {
+    background: var(--ink-hover);
+  }
+
+  .btn-secondary:not(:disabled):hover {
+    background: var(--line-hover);
+  }
+}
+
+/* Shared page container for utility/management pages (Find Albums, Search, Upload). */
+.page-shell {
+  min-height: 100vh;
+  padding: max(16px, env(safe-area-inset-top)) 20px max(48px, env(safe-area-inset-bottom));
+}
+
+.page-shell-inner {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  display: grid;
+  gap: 18px;
+}
+
+.page-shell-inner--narrow {
+  width: min(880px, 100%);
+}
+
+/* Shared inline notices and empty/error state blocks. */
+.notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-small);
+  font-size: var(--text-md);
+  word-break: break-word;
+}
+
+.notice-error {
+  background: var(--err-soft);
+  color: var(--err);
+}
+
+.state-screen {
+  min-height: 100vh;
+  padding: 24px;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.state-screen-inner {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+  max-width: 420px;
+}
+
+.state-block {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 24px 0;
+}
+
+.state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.state-message {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--ink-2);
+}
+
+.state-message-error {
+  color: var(--err);
+}
+
 /* Progress bars are shared by the upload page's stages and anything else
    that reports a fraction. */
 .progress {

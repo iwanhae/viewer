@@ -2,14 +2,38 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PageTopBar } from '../components/PageTopBar'
 import { MasonryWall } from '../components/MasonryWall'
+import { CrossIcon, ImageSearchIcon, SearchIcon } from '../components/IslandIcons'
 import { THUMBNAIL_WIDTH, imageByHashUrl, type PhotoSearchItem } from '../api/client'
 import { usePhotoSearch } from '../hooks/usePhotoSearch'
 import { usePhotoImageSearch } from '../hooks/usePhotoImageSearch'
-import './albumSearch.css'
+import '../styles/search.css'
 
 const SEARCH_LIMIT = 50
-const SKELETON_COUNT = 12
-const SEARCH_COLUMNS = 3
+const DESKTOP_SEARCH_COLUMNS = 3
+const MOBILE_SEARCH_COLUMNS = 2
+const SKELETON_RATIOS = ['4 / 5', '1 / 1', '3 / 4', '4 / 3', '3 / 4', '5 / 4']
+
+function useSearchColumns(): number {
+  const [columns, setColumns] = useState(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return DESKTOP_SEARCH_COLUMNS
+    }
+    return window.matchMedia('(max-width: 640px)').matches
+      ? MOBILE_SEARCH_COLUMNS
+      : DESKTOP_SEARCH_COLUMNS
+  })
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
+    const mq = window.matchMedia('(max-width: 640px)')
+    const onChange = () => setColumns(mq.matches ? MOBILE_SEARCH_COLUMNS : DESKTOP_SEARCH_COLUMNS)
+    onChange()
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  return columns
+}
 
 // ActiveSearchStatus merges the text hook's statuses with the image hook's:
 // "loading" is a text search in flight, "searching" an image upload + embed.
@@ -23,56 +47,30 @@ type ActiveSearch = {
   refresh: () => void
 }
 
-function SearchIcon() {
+function SkeletonGrid({ columnCount }: { columnCount: number }) {
   return (
-    <svg className="search-field-icon" viewBox="0 0 20 20" aria-hidden="true">
-      <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <path d="m13 13 4.2 4.2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function ImageSearchIcon() {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden="true">
-      <rect x="2.2" y="3.2" width="15.6" height="13.6" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <circle cx="7.4" cy="7.9" r="1.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
-      <path
-        d="m3.2 14.6 3.9-3.9 3.1 3.1 2.6-2.6 4 4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-function CrossIcon() {
-  return (
-    <svg viewBox="0 0 14 14" aria-hidden="true">
-      <path d="m3 3 8 8m0-8-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function SkeletonGrid() {
-  return (
-    <ul className="album-card-grid" aria-hidden="true" data-testid="photo-search-loading">
-      {Array.from({ length: SKELETON_COUNT }, (_, index) => (
-        <li key={index}>
-          <div className="album-card is-skeleton">
-            <div className="album-card-cover skeleton" />
-          </div>
-        </li>
+    <div className="search-skeleton-grid" aria-hidden="true" data-testid="photo-search-loading">
+      {Array.from({ length: columnCount }, (_, colIndex) => (
+        <div className="masonry-column" key={colIndex}>
+          {[0, 1, 2].map((rowIndex) => {
+            const ratio = SKELETON_RATIOS[(colIndex * 3 + rowIndex) % SKELETON_RATIOS.length]
+            return (
+              <div
+                key={rowIndex}
+                className="search-skeleton-tile skeleton"
+                style={{ aspectRatio: ratio }}
+              />
+            )
+          })}
+        </div>
       ))}
-    </ul>
+    </div>
   )
 }
 
 export function PhotoSearchPage() {
   const navigate = useNavigate()
+  const columnCount = useSearchColumns()
   const [query, setQuery] = useState('')
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [imageUrl, setImageUrl] = useState<string | null>(null)
@@ -179,12 +177,12 @@ export function PhotoSearchPage() {
     active.status === 'ready' && active.items.length === 0 && (imageActive || hasQuery)
 
   return (
-    <div className="album-search-page" data-testid="photo-search-page">
-      <div className="album-search-shell">
+    <div className="page-shell" data-testid="photo-search-page">
+      <div className="page-shell-inner">
         <PageTopBar title="Search photos" />
 
         <div className="search-field">
-          <SearchIcon />
+          <SearchIcon className="search-field-icon" />
           <input
             ref={inputRef}
             type="search"
@@ -247,16 +245,16 @@ export function PhotoSearchPage() {
           </div>
         )}
 
-        <div className="album-search-toolbar">
-          <p className="album-search-section">{hasSection ? 'Results' : 'Search photos'}</p>
-          <p className="album-search-count tnum" role="status">
+        <div className="search-toolbar">
+          <p className="search-section">{hasSection ? 'Results' : 'Search photos'}</p>
+          <p className="search-count tnum" role="status">
             {isSearching ? 'Searching…' : active.status === 'ready' ? `${active.items.length} photos` : ''}
           </p>
         </div>
 
         {!hasSection && (
-          <div className="album-search-note-block" data-testid="photo-search-hint">
-            <p className="album-search-note">
+          <div className="state-block" data-testid="photo-search-hint">
+            <p className="state-message">
               Describe the photo you are looking for, for example “sunset over mountains” or “a dog
               playing on the beach”.
             </p>
@@ -264,46 +262,46 @@ export function PhotoSearchPage() {
         )}
 
         {active.status === 'error' && isUnavailable && (
-          <div className="album-search-note-block" data-testid="photo-search-unavailable">
-            <p className="album-search-note">
+          <div className="state-block" data-testid="photo-search-unavailable">
+            <p className="state-message">
               Photo search is not available. It needs vector search to be enabled on the server.
             </p>
           </div>
         )}
 
         {active.status === 'error' && !isUnavailable && (
-          <div className="album-search-note-block" data-testid="photo-search-error">
-            <p className="album-search-note album-search-note-error">{active.error}</p>
-            <button type="button" className="photo-nav-button" onClick={active.refresh}>
+          <div className="state-block" data-testid="photo-search-error">
+            <p className="state-message state-message-error">{active.error}</p>
+            <button type="button" className="btn btn-secondary" onClick={active.refresh}>
               Try again
             </button>
           </div>
         )}
 
         {showEmpty && !imageActive && (
-          <div className="album-search-note-block" data-testid="photo-search-empty">
-            <p className="album-search-note">No photos match “{query.trim()}”.</p>
-            <button type="button" className="photo-nav-button" onClick={() => setQuery('')}>
+          <div className="state-block" data-testid="photo-search-empty">
+            <p className="state-message">No photos match “{query.trim()}”.</p>
+            <button type="button" className="btn btn-secondary" onClick={() => setQuery('')}>
               Clear search
             </button>
           </div>
         )}
 
         {showEmpty && imageActive && (
-          <div className="album-search-note-block" data-testid="photo-search-empty">
-            <p className="album-search-note">No photos look similar to this image.</p>
-            <button type="button" className="photo-nav-button" onClick={() => fileInputRef.current?.click()}>
+          <div className="state-block" data-testid="photo-search-empty">
+            <p className="state-message">No photos look similar to this image.</p>
+            <button type="button" className="btn btn-secondary" onClick={() => fileInputRef.current?.click()}>
               Choose another photo
             </button>
           </div>
         )}
 
-        {hasSection && isSearching && active.items.length === 0 && <SkeletonGrid />}
+        {hasSection && isSearching && active.items.length === 0 && <SkeletonGrid columnCount={columnCount} />}
 
         {showResults && (
           <MasonryWall
             items={active.items}
-            columnCount={SEARCH_COLUMNS}
+            columnCount={columnCount}
             getItemWeight={(item) => item.h / Math.max(item.w, 1)}
             renderItem={(item) => (
               <button

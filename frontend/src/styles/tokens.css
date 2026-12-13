@@ -8,11 +8,23 @@
   --surface-2: #f2f3f6;
 
   --ink: #151a20;
+  --ink-hover: rgba(21, 26, 32, 0.86);
   --ink-2: #5c6672;
   --ink-3: #8b95a1;
 
   --line: rgba(21, 26, 32, 0.12);
+  --line-hover: rgba(21, 26, 32, 0.18);
   --line-strong: rgba(21, 26, 32, 0.24);
+
+  /* Floating frosted chrome (BottomIsland, ScrollToTopButton, status toast) */
+  --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.46), rgba(255, 255, 255, 0.22));
+  --glass-bg-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.3));
+  --glass-border: rgba(255, 255, 255, 0.42);
+  --glass-item-bg: rgba(255, 255, 255, 0.3);
+  --glass-active-bg: rgba(21, 26, 32, 0.78);
+  --glass-tooltip-bg: rgba(21, 26, 32, 0.9);
+  --surface-frosted: rgba(255, 255, 255, 0.94);
+  --paper-overlay: rgba(247, 248, 250, 0.84);
 
   /* The accent is reserved for focus rings, links and progress fills;
      primary actions stay ink-filled. */

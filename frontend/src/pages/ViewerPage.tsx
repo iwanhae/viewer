@@ -18,6 +18,7 @@ import {
 import { MasonryWall } from '../components/MasonryWall'
 import { BottomIsland } from '../components/BottomIsland'
 import { BackToAlbumIcon, ColumnsIcon, NextIcon, PrevIcon } from '../components/IslandIcons'
+import { StateScreen } from '../components/StateScreen'
 
 const VIEWER_COLUMNS_KEY = 'viewer_columns'
 const DEFAULT_COLUMNS = 3
@@ -157,13 +158,23 @@ export function ViewerPage() {
   }
 
   if (error) {
-    return <div className="viewer-error">{error}</div>
+    return (
+      <StateScreen
+        message={error}
+        isError
+        actions={
+          <button type="button" className="btn btn-secondary" onClick={onBackToWall}>
+            Back to wall
+          </button>
+        }
+      />
+    )
   }
   if (loading && !album) {
-    return <div className="viewer-loading">Loading album...</div>
+    return <StateScreen message="Loading album..." />
   }
   if (!album) {
-    return <div className="viewer-loading">Loading album...</div>
+    return <StateScreen message="Loading album..." />
   }
 
   return (

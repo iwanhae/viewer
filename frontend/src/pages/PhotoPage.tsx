@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { THUMBNAIL_WIDTH, imageByHashUrl, seedCachedAlbum, type AlbumIndex } from '../api/client'
 import { useAlbum } from '../hooks/useAlbum'
 import { useRecommendations } from '../hooks/useRecommendations'
@@ -8,6 +8,7 @@ import { COLUMN_OPTIONS, pageForPhotoIndex } from '../utils/albumPaging'
 import { readNumberPreference, writeNumberPreference } from '../utils/storage'
 import { BottomIsland } from '../components/BottomIsland'
 import { BackToAlbumIcon, ColumnsIcon, NextIcon, PrevIcon } from '../components/IslandIcons'
+import { StateScreen } from '../components/StateScreen'
 
 const recommendationLimit = 48
 const PHOTO_RECOMMEND_COLUMNS_KEY = 'photo_recommend_columns'
@@ -73,22 +74,62 @@ export function PhotoPage() {
   }, [albumId, photoIndex])
 
   if (!albumId) {
-    return <div className="photo-error">Missing album ID</div>
+    return (
+      <StateScreen
+        message="Missing album ID"
+        isError
+        actions={
+          <Link className="btn btn-secondary" to="/">
+            Back to wall
+          </Link>
+        }
+      />
+    )
   }
   if (photoIndex === null) {
-    return <div className="photo-error">Invalid photo index</div>
+    return (
+      <StateScreen
+        message="Invalid photo index"
+        isError
+        actions={
+          <Link className="btn btn-secondary" to={`/album/${albumId}`}>
+            Back to album
+          </Link>
+        }
+      />
+    )
   }
   if (error) {
-    return <div className="photo-error">{error}</div>
+    return (
+      <StateScreen
+        message={error}
+        isError
+        actions={
+          <Link className="btn btn-secondary" to={`/album/${albumId}`}>
+            Back to album
+          </Link>
+        }
+      />
+    )
   }
   if (loading && !album) {
-    return <div className="photo-loading">Loading photo...</div>
+    return <StateScreen message="Loading photo..." />
   }
   if (!album) {
-    return <div className="photo-loading">Loading photo...</div>
+    return <StateScreen message="Loading photo..." />
   }
   if (!photo) {
-    return <div className="photo-error">Photo not found</div>
+    return (
+      <StateScreen
+        message="Photo not found"
+        isError
+        actions={
+          <Link className="btn btn-secondary" to={`/album/${albumId}`}>
+            Back to album
+          </Link>
+        }
+      />
+    )
   }
 
   const photoPosition = album.photos.findIndex((item) => item.i === photo.i)

@@ -1,18 +1,6 @@
 /* Upload: the whole page is a drop target; the hero is its visible face
    while the queue is empty, and the stage pills carry the state machine
-   (queued → uploading → indexing → ready / failed / canceled) once it is not. */
-
-.upload-page {
-  min-height: 100vh;
-  padding: max(16px, env(safe-area-inset-top)) 20px max(48px, env(safe-area-inset-bottom));
-}
-
-.upload-shell {
-  width: min(880px, 100%);
-  margin: 0 auto;
-  display: grid;
-  gap: 18px;
-}
+   (queued -> uploading -> indexing -> ready / failed / canceled) once it is not. */
 
 .upload-toolbar {
   display: flex;
@@ -58,16 +46,6 @@
   margin-top: 10px;
   color: var(--ink-3);
   font-size: var(--text-sm);
-}
-
-.upload-notice {
-  margin: 0;
-  padding: 10px 12px;
-  background: var(--err-soft);
-  border-radius: var(--radius-small);
-  color: var(--err);
-  font-size: var(--text-md);
-  word-break: break-word;
 }
 
 .upload-summary {
@@ -173,7 +151,7 @@
   z-index: 50;
   display: grid;
   place-items: center;
-  background: rgba(247, 248, 250, 0.82);
+  background: var(--paper-overlay);
   border: 2px solid var(--accent);
   border-radius: var(--radius-card);
   pointer-events: none;

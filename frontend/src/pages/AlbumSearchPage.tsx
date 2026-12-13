@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PageTopBar } from '../components/PageTopBar'
+import { CrossIcon, SearchIcon } from '../components/IslandIcons'
 import { THUMBNAIL_WIDTH, imageByHashUrl, type AlbumSearchItem } from '../api/client'
 import { useAlbumSearch } from '../hooks/useAlbumSearch'
 import { formatBytes } from '../utils/format'
+import '../styles/search.css'
 import './albumSearch.css'
 
 const SEARCH_LIMIT = 40
@@ -21,15 +23,6 @@ function formatCreatedAt(value: string): string {
     return value
   }
   return dateFormatter.format(parsed)
-}
-
-function SearchIcon() {
-  return (
-    <svg className="search-field-icon" viewBox="0 0 20 20" aria-hidden="true">
-      <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <path d="m13 13 4.2 4.2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  )
 }
 
 function AlbumCard({ item }: { item: AlbumSearchItem }) {
@@ -110,12 +103,12 @@ export function AlbumSearchPage() {
   const sectionLabel = hasQuery ? 'Results' : 'Recent albums'
 
   return (
-    <div className="album-search-page" data-testid="album-search-page">
-      <div className="album-search-shell">
+    <div className="page-shell" data-testid="album-search-page">
+      <div className="page-shell-inner">
         <PageTopBar title="Find albums" />
 
         <div className="search-field">
-          <SearchIcon />
+          <SearchIcon className="search-field-icon" />
           <input
             ref={inputRef}
             type="search"
@@ -136,16 +129,14 @@ export function AlbumSearchPage() {
               aria-label="Clear search"
               data-testid="album-search-clear"
             >
-              <svg viewBox="0 0 14 14" aria-hidden="true">
-                <path d="m3 3 8 8m0-8-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-              </svg>
+              <CrossIcon />
             </button>
           )}
         </div>
 
-        <div className="album-search-toolbar">
-          <p className="album-search-section">{sectionLabel}</p>
-          <p className="album-search-count tnum" role="status">
+        <div className="search-toolbar">
+          <p className="search-section">{sectionLabel}</p>
+          <p className="search-count tnum" role="status">
             {isSearching
               ? 'Searching…'
               : status === 'ready'
@@ -155,27 +146,27 @@ export function AlbumSearchPage() {
         </div>
 
         {status === 'error' && (
-          <div className="album-search-note-block" data-testid="album-search-error">
-            <p className="album-search-note album-search-note-error">{error}</p>
-            <button type="button" className="photo-nav-button" onClick={refresh}>
+          <div className="state-block" data-testid="album-search-error">
+            <p className="state-message state-message-error">{error}</p>
+            <button type="button" className="btn btn-secondary" onClick={refresh}>
               Try again
             </button>
           </div>
         )}
 
         {status === 'ready' && items.length === 0 && hasQuery && (
-          <div className="album-search-note-block" data-testid="album-search-empty">
-            <p className="album-search-note">No album name contains “{query.trim()}”.</p>
-            <button type="button" className="photo-nav-button" onClick={() => setQuery('')}>
+          <div className="state-block" data-testid="album-search-empty">
+            <p className="state-message">No album name contains “{query.trim()}”.</p>
+            <button type="button" className="btn btn-secondary" onClick={() => setQuery('')}>
               Clear search
             </button>
           </div>
         )}
 
         {status === 'ready' && items.length === 0 && !hasQuery && (
-          <div className="album-search-note-block" data-testid="album-search-no-albums">
-            <p className="album-search-note">No albums yet. Upload a ZIP to start the archive.</p>
-            <Link className="photo-primary-action" to="/upload">
+          <div className="state-block" data-testid="album-search-no-albums">
+            <p className="state-message">No albums yet. Upload a ZIP to start the archive.</p>
+            <Link className="btn btn-primary" to="/upload">
               Upload
             </Link>
           </div>

@@ -380,8 +380,8 @@ export function UploadPage() {
   const hasRetryable = items.some((item) => item.status === 'canceled' || item.status === 'failed')
 
   return (
-    <div className="upload-page" data-testid="upload-page" onDragEnter={onDragEnter} onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}>
-      <div className="upload-shell">
+    <div className="page-shell" data-testid="upload-page" onDragEnter={onDragEnter} onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}>
+      <div className="page-shell-inner page-shell-inner--narrow">
         <PageTopBar title="Upload" />
 
         <input ref={fileInputRef} type="file" accept=".zip" multiple hidden onChange={onPickFiles} data-testid="upload-pick-input" />
@@ -394,17 +394,17 @@ export function UploadPage() {
           </button>
         ) : (
           <div className="upload-toolbar">
-            <button type="button" className="photo-primary-action" onClick={() => fileInputRef.current?.click()} data-testid="upload-add-button">
+            <button type="button" className="btn btn-primary" onClick={() => fileInputRef.current?.click()} data-testid="upload-add-button">
               Add ZIP files
             </button>
-            <button type="button" className="photo-nav-button" onClick={onRetryFailedUploads} disabled={!hasRetryable} data-testid="upload-retry-failed">
+            <button type="button" className="btn btn-secondary" onClick={onRetryFailedUploads} disabled={!hasRetryable} data-testid="upload-retry-failed">
               Retry failed
             </button>
           </div>
         )}
 
         {notice && (
-          <p className="upload-notice" role="status" data-testid="upload-notices">{notice}</p>
+          <p className="notice notice-error" role="status" data-testid="upload-notices">{notice}</p>
         )}
 
         {items.length > 0 && (
@@ -452,16 +452,16 @@ export function UploadPage() {
                 {item.error && <p className="upload-item-error">{item.error}</p>}
                 <div className="upload-item-actions">
                   {(item.status === 'queued' || item.status === 'uploading' || item.status === 'indexing') && (
-                    <button type="button" className="photo-nav-button" onClick={() => onCancelItem(item.id)} data-testid="upload-cancel-item">
+                    <button type="button" className="btn btn-secondary" onClick={() => onCancelItem(item.id)} data-testid="upload-cancel-item">
                       Cancel
                     </button>
                   )}
                   {item.status === 'ready' && item.albumId && (
-                    <Link className="photo-nav-button" to={`/album/${item.albumId}`} data-testid="upload-open-album">
+                    <Link className="btn btn-secondary" to={`/album/${item.albumId}`} data-testid="upload-open-album">
                       Open album
                     </Link>
                   )}
-                  <button type="button" className="photo-nav-button" onClick={() => onRemoveItem(item.id)} data-testid="upload-remove-item">
+                  <button type="button" className="btn btn-secondary" onClick={() => onRemoveItem(item.id)} data-testid="upload-remove-item">
                     Remove
                   </button>
                 </div>

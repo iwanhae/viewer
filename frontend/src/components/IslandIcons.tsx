@@ -142,3 +142,37 @@ export function UpIcon({ title }: IconProps) {
     </SvgIcon>
   )
 }
+
+export function SearchIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="m13 13 4.2 4.2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+export function ImageSearchIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="2.2" y="3.2" width="15.6" height="13.6" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="7.4" cy="7.9" r="1.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      <path
+        d="m3.2 14.6 3.9-3.9 3.1 3.1 2.6-2.6 4 4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+export function CrossIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 14 14" aria-hidden="true">
+      <path d="m3 3 8 8m0-8-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  )
+}
